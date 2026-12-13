@@ -58,6 +58,19 @@ describe('content type configuration', () => {
     expect(schema.safeParse({ ...record, id: 'EID-EMP-001' }).success).toBe(false);
   });
 
+  it.each([
+    ['mission-briefings', 'EID-BRF-0001'],
+    ['memos', 'EID-MEMO-0001'],
+    ['externals', 'EID-EXT-0001'],
+  ] as const)('validates %s IDs and registers them for article links', (slug, id) => {
+    const schema = collections[slug].schema;
+    if (!schema || typeof schema === 'function') throw new Error('Expected an object schema');
+    expect(schema.safeParse({ id, name: 'Example' }).success).toBe(true);
+    expect(schema.safeParse({ id: `${id}-invalid`, name: 'Example' }).success).toBe(false);
+    expect(schema.safeParse({ id: 'EID-EMP-001', name: 'Example' }).success).toBe(false);
+    expect(getArticleTypes().filter(type => type.pattern.test(id)).map(type => type.contentPath)).toEqual([slug]);
+  });
+
   it('includes every configured type and its metadata in global search', async () => {
     const results = await getAllSearchableContent();
     expect(results).toHaveLength(contentTypes.length);

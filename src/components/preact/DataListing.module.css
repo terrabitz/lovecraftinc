@@ -71,19 +71,6 @@
   text-align: center;
 }
 
-/* Responsive column hiding */
-@media (max-width: 768px) {
-  .hideMobile {
-    display: none;
-  }
-}
-
-@media (max-width: 1024px) {
-  .hideTablet {
-    display: none;
-  }
-}
-
 /* Mobile layout - stack vertically */
 @media (max-width: 768px) {
   .listingContainer {

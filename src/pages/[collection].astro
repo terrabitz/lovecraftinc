@@ -15,11 +15,6 @@ export function getStaticPaths() {
 
 const { type } = Astro.props;
 const entries = await getCollection(type.slug);
-const columns = [
-  { key: 'id', label: 'ID' },
-  { key: 'name', label: 'Name' },
-  ...(type.columns ?? []).map(column => ({ ...column, metadata: true })),
-];
 ---
 
 <ContentLayout title={type.label}>
@@ -30,7 +25,6 @@ const columns = [
   </h1>
   <DataListing
     data={entries.map(entry => entry.data)}
-    columns={columns}
     emptyMessage={`No ${type.label.toLowerCase()} found matching your search.`}
     detailEmptyMessage={`Select a record to view details`}
     detailPath={`/${type.slug}`}

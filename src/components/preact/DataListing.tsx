@@ -7,20 +7,8 @@ import { matchesContent, metadataLabel, type ContentData } from '../../utils/con
 
 export type DataItem = ContentData;
 
-// Column configuration
-export interface ColumnConfig {
-  key: string;
-  label: string;
-  metadata?: boolean;
-  hideOnMobile?: boolean;
-  hideOnTablet?: boolean;
-  sortable?: boolean;
-  showInTable?: boolean;  // Whether to show in table (default: true)
-}
-
 export interface DataListingProps {
   data: DataItem[];
-  columns: ColumnConfig[];
   emptyMessage: string;
   detailEmptyMessage: string;
   detailPath: string;
@@ -28,24 +16,25 @@ export interface DataListingProps {
 }
 
 type SortDirection = 'asc' | 'desc';
+type SortField = 'id' | 'name';
+const columns: { key: SortField; label: string }[] = [
+  { key: 'id', label: 'ID' },
+  { key: 'name', label: 'Name' },
+];
 
 export default function DataListing({
   data,
-  columns,
   emptyMessage,
   detailEmptyMessage,
   detailPath,
   detailButtonLabel
 }: DataListingProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortField, setSortField] = useState<string>('id');
+  const [sortField, setSortField] = useState<SortField>('id');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [selectedItem, setSelectedItem] = useState<DataItem | null>(null);
 
-  // Filter columns for table display (default: showInTable !== false)
-  const tableColumns = columns.filter(col => col.showInTable !== false);
-  
-  const handleSort = (field: string) => {
+  const handleSort = (field: SortField) => {
     if (sortField === field) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
     } else {
@@ -63,23 +52,22 @@ export default function DataListing({
     }
 
     // Apply sorting
-    const column = columns.find(column => columnId(column) === sortField);
     result = [...result].sort((a, b) => {
-      const aValue = column ? columnValue(a, column).toLowerCase() : '';
-      const bValue = column ? columnValue(b, column).toLowerCase() : '';
+      const aValue = a[sortField].toLowerCase();
+      const bValue = b[sortField].toLowerCase();
       const comparison = aValue.localeCompare(bValue);
       return sortDirection === 'asc' ? comparison : -comparison;
     });
 
     return result;
-  }, [data, columns, searchQuery, sortField, sortDirection]);
+  }, [data, searchQuery, sortField, sortDirection]);
 
   const getSortIndicator = (field: string) => {
     if (sortField !== field) return ' ↕';
     return sortDirection === 'asc' ? ' ▲' : ' ▼';
   };
 
-  const handleKeyDown = (e: KeyboardEvent, field: string) => {
+  const handleKeyDown = (e: KeyboardEvent, field: SortField) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleSort(field);
@@ -97,17 +85,16 @@ export default function DataListing({
           <table class={styles.listingTable}>
             <thead>
               <tr>
-                {tableColumns.map(column => (
+                {columns.map(column => (
                   <th 
-                    key={columnId(column)}
-                    class={`${column.hideOnMobile ? styles.hideMobile : ''} ${column.hideOnTablet ? styles.hideTablet : ''}`.trim()}
-                    style={column.sortable !== false ? "cursor: pointer;" : undefined}
-                    onClick={column.sortable !== false ? () => handleSort(columnId(column)) : undefined}
-                    onKeyDown={column.sortable !== false ? (e) => handleKeyDown(e, columnId(column)) : undefined}
-                    role={column.sortable !== false ? "button" : undefined}
-                    tabIndex={column.sortable !== false ? 0 : undefined}
+                    key={column.key}
+                    style="cursor: pointer;"
+                    onClick={() => handleSort(column.key)}
+                    onKeyDown={(e) => handleKeyDown(e, column.key)}
+                    role="button"
+                    tabIndex={0}
                   >
-                    {column.label}{column.sortable !== false ? getSortIndicator(columnId(column)) : ''}
+                    {column.label}{getSortIndicator(column.key)}
                   </th>
                 ))}
               </tr>
@@ -115,7 +102,7 @@ export default function DataListing({
             <tbody>
               {filteredAndSortedData.length === 0 ? (
                 <tr>
-                  <td colSpan={tableColumns.length} style="text-align: center; padding: 20px;">
+                  <td colSpan={columns.length} style="text-align: center; padding: 20px;">
                     {emptyMessage}
                   </td>
                 </tr>
@@ -127,12 +114,11 @@ export default function DataListing({
                     onClick={() => setSelectedItem(item)}
                     style="cursor: pointer;"
                   >
-                    {tableColumns.map(column => (
+                    {columns.map(column => (
                       <td 
-                        key={columnId(column)}
-                        class={`${column.hideOnMobile ? styles.hideMobile : ''} ${column.hideOnTablet ? styles.hideTablet : ''}`.trim()}
+                        key={column.key}
                       >
-                        {columnValue(item, column)}
+                        {item[column.key]}
                       </td>
                     ))}
                   </tr>
@@ -180,13 +166,4 @@ export default function DataListing({
       </div>
     </div>
   );
-}
-
-function columnValue(item: DataItem, column: ColumnConfig): string {
-  if (column.metadata) return Object.hasOwn(item.metadata, column.key) ? item.metadata[column.key] : '';
-  return column.key === 'id' ? item.id : item.name;
-}
-
-function columnId(column: ColumnConfig): string {
-  return column.metadata ? `metadata:${column.key}` : column.key;
 }

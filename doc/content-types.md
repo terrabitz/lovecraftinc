@@ -28,20 +28,12 @@ matching; both Astro and Keystatic automatically anchor them for ID validation.
 Use non-overlapping patterns that cannot match an empty string.
 
 Optionally set `icon` to an asset prefix such as `Employee`. The corresponding
-`<prefix> Icon Light.png` and `<prefix> Icon Dark.png` files must exist under
-`src/assets/Icons/`. Omit `icon` to use no icon.
+`<prefix> Icon Light.png` and `<prefix> Icon Dark.png` files can be placed under
+`src/assets/Icons/`. If only one variant exists, it is used for both themes;
+if neither exists or `icon` is omitted, no icon is shown.
 
-Optionally add `columns` to show selected metadata in the listing table:
-
-```typescript
-columns: [
-  { key: 'location', label: 'Location', hideOnMobile: true },
-  { key: 'status', label: 'Status', hideOnTablet: true },
-],
-```
-
-ID and Name columns always appear. All metadata appears in the selection panel
-and detail page, whether or not a table column is configured.
+The listing table shows only ID and Name. All metadata appears in the selection
+panel and detail page.
 
 Create records in Keystatic or add `.mdoc` files under `src/content/sites/`.
 No additional routes, components, schemas, or search cases are needed.

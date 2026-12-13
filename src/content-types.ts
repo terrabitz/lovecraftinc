@@ -1,10 +1,3 @@
-export interface MetadataColumn {
-  key: string;
-  label: string;
-  hideOnMobile?: boolean;
-  hideOnTablet?: boolean;
-}
-
 export interface ContentTypeDefinition {
   slug: string;
   label: string;
@@ -14,7 +7,6 @@ export interface ContentTypeDefinition {
   idPattern: RegExp;
   idHint: string;
   icon?: string;
-  columns?: readonly MetadataColumn[];
 }
 
 const definitions = [
@@ -27,10 +19,6 @@ const definitions = [
     idPattern: /EID-EMP-\d+/,
     idHint: 'ID must start with "EID-EMP-" followed by numbers',
     icon: 'Employee',
-    columns: [
-      { key: 'position', label: 'Position', hideOnMobile: true },
-      { key: 'department', label: 'Department', hideOnTablet: true },
-    ],
   },
   {
     slug: 'anomalies',
@@ -41,24 +29,43 @@ const definitions = [
     idPattern: /EID-\d+/,
     idHint: 'ID must start with "EID-" followed by numbers (e.g. EID-123)',
     icon: 'Anomaly',
-    columns: [
-      { key: 'classification', label: 'Classification', hideOnMobile: true },
-      { key: 'status', label: 'Status', hideOnTablet: true },
-    ],
   },
   {
     slug: 'organizations',
     label: 'Organizations',
     singular: 'Organization',
-    heading: 'Partner Organizations',
+    heading: 'Organizations',
     description: 'Access profiles of partner organizations and affiliated entities.',
     idPattern: /EID-ORG-\d+/,
     idHint: 'ID must start with "EID-ORG-" followed by numbers',
     icon: 'Organization',
-    columns: [
-      { key: 'type', label: 'Type', hideOnMobile: true },
-      { key: 'relationship', label: 'Relationship', hideOnTablet: true },
-    ],
+  },
+  {
+    slug: 'mission-briefings',
+    label: 'Mission Briefings',
+    singular: 'Mission Briefing',
+    heading: 'Mission Briefings',
+    description: 'Review mission briefings and operational details.',
+    idPattern: /EID-BRF-\d+/,
+    idHint: 'ID must start with "EID-BRF-" followed by numbers',
+  },
+  {
+    slug: 'memos',
+    label: 'Memos',
+    singular: 'Memo',
+    heading: 'Memos',
+    description: 'Read internal memos and announcements.',
+    idPattern: /EID-MEMO-\d+/,
+    idHint: 'ID must start with "EID-MEMO-" followed by numbers',
+  },
+  {
+    slug: 'externals',
+    label: 'Externals',
+    singular: 'External',
+    heading: 'Externals',
+    description: 'Access external documents and references.',
+    idPattern: /EID-EXT-\d+/,
+    idHint: 'ID must start with "EID-EXT-" followed by numbers',
   },
 ] as const satisfies readonly ContentTypeDefinition[];
 

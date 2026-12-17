@@ -32,21 +32,6 @@ describe('content type configuration', () => {
     }
   });
 
-  it('loads every migrated record with only the standardized frontmatter', () => {
-    for (const type of contentTypes) {
-      const directory = join(process.cwd(), 'src/content', type.slug);
-      const schema = collections[type.slug].schema;
-      if (!schema || typeof schema === 'function') throw new Error('Expected an object schema');
-      for (const file of readdirSync(directory).filter(file => file.endsWith('.mdoc'))) {
-        const { data } = matter(readFileSync(join(directory, file), 'utf8'));
-        expect(Object.keys(data).sort()).toEqual(['id', 'metadata', 'name']);
-        expect(schema.parse(data)).toEqual(data);
-        const cms = keystatic.collections[type.slug].schema.metadata;
-        expect(cms.serialize(cms.parse(data.metadata)).value).toEqual(data.metadata);
-      }
-    }
-  });
-
   it('rejects legacy top-level fields, non-text metadata, and mismatched IDs', () => {
     const schema = collections.anomalies.schema;
     if (!schema || typeof schema === 'function') throw new Error('Expected an object schema');

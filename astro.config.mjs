@@ -15,7 +15,7 @@ import keystatic from '@keystatic/astro'
 import { loadModeEnv } from './src/utils/loadEnv.ts';
 import { getArticleTypes } from './src/content-types.ts';
 
-const { DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, WORKERS_CI_BRANCH, PUBLIC_SITE_URL, MODE } = loadModeEnv();
+const { PUBLIC_DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, WORKERS_CI_BRANCH, PUBLIC_SITE_URL, MODE } = loadModeEnv();
 
 function toBranchSlug(branchName = '') {
   return branchName
@@ -25,12 +25,12 @@ function toBranchSlug(branchName = '') {
     .replace(/^-+|-+$/g, '');
 }
 
-function getSiteUrl(WORKERS_CI_BRANCH, DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, PUBLIC_SITE_URL) {
+function getSiteUrl(WORKERS_CI_BRANCH, PUBLIC_DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, PUBLIC_SITE_URL) {
   // When running in Cloudflare workers, we should use the branch-specific 
   // URLs instead. This helps ensure that each branch gets its own unique
   // links to the site in places where we need to use absolute URLs, like 
   // Open Graph image links.
-  if (WORKERS_CI_BRANCH && WORKERS_CI_BRANCH !== DEFAULT_BRANCH) {
+  if (WORKERS_CI_BRANCH && WORKERS_CI_BRANCH !== PUBLIC_DEFAULT_BRANCH) {
     const branchSlug = toBranchSlug(WORKERS_CI_BRANCH);
     if (branchSlug) {
       return `https://${branchSlug}-${WORKER_NAME}.${WORKERS_DEV_ACCOUNT_DOMAIN}`;
@@ -44,15 +44,15 @@ function getSiteUrl(WORKERS_CI_BRANCH, DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_
   throw new Error("Couldn't find site config. Set PUBLIC_SITE_URL or use a correct env file.")
 }
 
-const site = getSiteUrl(WORKERS_CI_BRANCH, DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, PUBLIC_SITE_URL)
+const site = getSiteUrl(WORKERS_CI_BRANCH, PUBLIC_DEFAULT_BRANCH, WORKER_NAME, WORKERS_DEV_ACCOUNT_DOMAIN, PUBLIC_SITE_URL)
 
 console.log('Environment variables:', {
   MODE,
-  DEFAULT_BRANCH,
   WORKER_NAME,
   WORKERS_DEV_ACCOUNT_DOMAIN,
   WORKERS_CI_BRANCH,
   PUBLIC_SITE_URL,
+  PUBLIC_DEFAULT_BRANCH,
   ASTRO_SITE: site,
 });
 
